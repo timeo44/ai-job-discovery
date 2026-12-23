@@ -70,7 +70,10 @@ export function parseCv(text: string, today = new Date()): ParsedCv {
 
   // Kontakt
   out.email = text.match(/[\w.+-]+@[\w-]+\.[\w.-]+/)?.[0];
-  const plz = text.match(/\b(?:CH[- ])?([1-9]\d{3})\s+([A-ZÄÖÜ][\p{L}.\- ]{2,30})/u);
+  // PLZ + Ort: bevorzugt ein Treffer mit bekanntem Schweizer Ort; Jahreszahlen (z. B. «2025 Berufsausbildung») zählen nicht.
+  const plzHits = [...text.matchAll(/\b(?:CH[- ])?([1-9]\d{3})\s+([A-ZÄÖÜ][\p{L}.\- ]{2,30})/gu)];
+  const known = plzHits.find((m) => findPlace(m[2]));
+  const plz = known ?? plzHits.find((m) => !/^(19|20)\d\d$/.test(m[1]));
   if (plz) { out.postalCode = plz[1]; out.city = findPlace(plz[2])?.name ?? plz[2].trim().split(/\s{2,}|,/)[0]; }
   const nameLine = nonEmpty.slice(0, 6).find((l) => /^[\p{Lu}][\p{L}'-]+(?: [\p{Lu}][\p{L}'-]+){1,3}$/u.test(l) && !/lebenslauf|curriculum|resume|cv/i.test(l));
   if (nameLine) out.name = nameLine;
