@@ -9,7 +9,8 @@ import type { ParsedCv } from "@core/cvparse.ts";
 import { DEFAULT_RULES, type NotificationRules } from "@core/pipeline.ts";
 import { DEFAULT_SOURCE_CONFIG, type SourceConfig, type SourceRunResult } from "@core/sources.ts";
 
-export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+// Nur der Ursprung zählt: ein versehentlich mitkopierter Pfad wie "/rest/v1/" wird entfernt.
+export const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").trim().replace(/^(https?:\/\/[^/]+).*$/, "$1");
 export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 export const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 export const GOOGLE_LOGIN = process.env.NEXT_PUBLIC_ENABLE_GOOGLE_LOGIN === "true";
