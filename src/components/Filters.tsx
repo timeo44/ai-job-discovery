@@ -101,6 +101,10 @@ export function FilterPanel() {
           <div className="flex flex-wrap gap-1.5">{f.concepts.map((c) => <button key={c} className="chip chip-on cursor-pointer" onClick={() => set({ concepts: f.concepts.filter((x) => x !== c) })}>{conceptLabel(c)} <X size={11} /></button>)}</div>
         </div>
       )}
+      <label className="flex cursor-pointer items-start gap-2 border-t border-border pt-4 text-[13px]">
+        <input type="checkbox" className="mt-0.5 accent-[var(--accent)]" checked={!!f.strict} onChange={(e) => set({ strict: e.target.checked || undefined })} />
+        <span>Nur exakte Treffer<span className="block text-xs text-muted">Aus: Stellen, die bei Gehalt, Pensum, Stufe, Distanz oder Thema abweichen, bleiben sichtbar und werden gekennzeichnet.</span></span>
+      </label>
       <div className="flex gap-2 border-t border-border pt-4">
         <button className="btn flex-1" onClick={reset}>Zurücksetzen</button>
         <button className="btn flex-1" onClick={saveAgent} disabled={activeFilterCount(f) === 0}>Als Suchauftrag speichern</button>

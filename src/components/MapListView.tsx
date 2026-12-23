@@ -66,7 +66,7 @@ export default function MapListView({ title, wideMap = false }: { title: string;
         </div>
         <aside className={`flex w-full flex-col border-l border-border bg-surface md:w-[380px] ${wideMap ? "xl:w-[400px]" : "lg:w-[420px]"} ${mobileView === "list" ? "" : "max-md:hidden"}`}>
           <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-2.5">
-            <p className="text-[13px]"><span className="num font-semibold">{list.length}</span> <span className="text-muted">{remoteOnly ? "Remote-Stellen" : t("Stellen")} · {t("Sortiert nach Match-Score")}</span></p>
+            <p className="text-[13px]"><span className="num font-semibold">{list.length}</span> <span className="text-muted">{remoteOnly ? "Remote-Stellen" : t("Stellen")} · {(filters.concepts.length || filters.terms?.length ? "Exakte Treffer zuerst, dann nach Relevanz" : t("Sortiert nach Match-Score"))}</span>{list.some((x) => x.flags) && <span className="text-muted"> · <span className="num">{list.filter((x) => x.flags).length}</span> mit Abweichung</span>}</p>
             <label className="flex cursor-pointer items-center gap-1.5 text-xs text-muted max-md:hidden" title="Liste zeigt nur Stellen im sichtbaren Kartenausschnitt">
               <input type="checkbox" className="accent-[var(--accent)]" checked={follow && !remoteOnly} disabled={remoteOnly} onChange={(e) => setFollow(e.target.checked)} />Kartenausschnitt
             </label>

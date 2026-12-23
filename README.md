@@ -197,7 +197,7 @@ Pendelzeiten sind Schätzungen aus der Luftlinie; die echte ÖV-Fahrzeit lässt 
 
 1. Anmelden, im Onboarding Lebenslauf hochladen (PDF, DOCX, TXT), erkannte Angaben prüfen, Präferenzen setzen.
 2. **Dashboard / Jobkarte**: Karte und Liste sind synchron; Marker zeigen den Score (dunkelgrün ≥ 90, hellgrün ≥ 80, gelb ≥ 65, orange ≥ 50, grau darunter).
-3. **Jobsuche**: Filter oder Freitext wie «Junior-Jobs in Digitalisierung, max. 45 Minuten ab Winterthur, mind. 80'000».
+3. **Jobsuche**: Filter oder Freitext wie «Junior-Jobs in Digitalisierung, max. 45 Minuten ab Winterthur, mind. 80'000». Die Sprachsuche versteht Tätigkeitsfelder, Stichwörter, Firmennamen aus dem Bestand, Orte, Pendelzeit ab einem Ort, Gehalt (auch «100k» oder Monatslohn), Pensum, Stufe und Verneinungen («ohne Führungsverantwortung», «kein Praktikum», «nicht remote»). Stellen, die bei Gehalt, Pensum, Stufe oder Distanz abweichen oder ein Thema nur am Rande erwähnen, werden nicht ausgeblendet, sondern hinter den exakten Treffern mit einem Hinweis gezeigt; «Nur exakte Treffer» im Filter blendet sie aus.
 4. **Detailansicht**: Analyse mit Stärken, Schwächen, fehlenden Qualifikationen; Bewerbungsassistent; Originallink.
 5. **Meine Bewerbungen**: Board mit zehn Status, Notizen, Fristen. Die App versendet nie selbst Bewerbungen.
 6. **Einstellungen**: Suchfrequenz, Benachrichtigungen, Quellen, KI-Zustimmung, Datenexport, Löschung.

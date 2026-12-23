@@ -6,7 +6,7 @@ import { EMPTY_FILTERS } from "@core/types.ts";
 import { computeMatches, learnFrom } from "@core/matching.ts";
 import { buildNotifications, deadlineNotifications, runIngest } from "@core/pipeline.ts";
 import { sampleJobs } from "@core/samples.ts";
-import { parseQuery } from "@core/nlq.ts";
+import { parseQuery, termHit } from "@core/nlq.ts";
 import type { ReconcileReport } from "@core/dedupe.ts";
 import {
   EMPTY_USER_DATA, supabase, uid, type AppNotification, type Application, type AppStatus, type Repo,
@@ -103,10 +103,16 @@ export const useStore = create<State>((set, get) => ({
   applyQuery: (text) => {
     const q = text.trim();
     if (!q) { get().resetFilters(); return; }
-    const parsed = parseQuery(q);
-    // Wurde nichts Strukturiertes erkannt, wird der Text als Volltextsuche verwendet.
-    const filters = parsed.understood.length ? parsed.filters : { ...EMPTY_FILTERS, query: q };
-    set({ filters, understood: parsed.understood.length ? parsed.understood : [`Volltext: «${q}»`] });
+    const active = get().jobs.filter((j) => j.status === "active");
+    const parsed = parseQuery(q, { companies: active.map((j) => j.company) });
+    // Stichwörter, die in keiner geladenen Stelle vorkommen, werden nicht erzwungen, aber ausgewiesen.
+    const terms = parsed.filters.terms ?? [];
+    const found = terms.filter((t) => active.some((j) => termHit(j, t))), missing = terms.filter((t) => !found.includes(t));
+    const filters = { ...parsed.filters, terms: found.length ? found : undefined };
+    const understood = [...parsed.understood];
+    if (found.length) understood.push(`Stichwörter: ${found.join(", ")}`);
+    if (missing.length) understood.push(`In keiner Stelle gefunden, ignoriert: ${missing.join(", ")}`);
+    set({ filters, understood: understood.length ? understood : ["Keine Kriterien erkannt – alle Stellen"] });
     get().update("history", (h) => [{ id: uid(), query: q, understood: parsed.understood, count: 0, createdAt: new Date().toISOString() }, ...h].slice(0, 50));
   },
 

@@ -33,7 +33,7 @@ export const CONCEPTS: Concept[] = [
   c("statistics", "Statistik", "method", ["statistik", "statistics", "statistical", "ökonometrie", "regression"], ["data-analysis", "data-science"]),
   c("consulting", "Beratung", "field", ["beratung", "consulting", "consultant", "berater", "advisory", "kundenberatung"], ["stakeholder", "business-analysis", "it-consulting", "presentation"]),
   c("it-consulting", "IT-Beratung", "field", ["it-beratung", "it consulting", "it consultant", "it-consultant", "technology consulting", "erp-berater", "application manager", "applikationsmanager", "application management"], ["consulting", "erp", "digitalization", "requirements"]),
-  c("controlling", "Controlling / Finanzen", "field", ["controlling", "controller", "finanzen", "finance", "accounting", "buchhaltung", "rechnungswesen", "budgetierung", "forecast", "financial analysis", "finanzanalyse", "treasury"], ["excel", "data-analysis", "erp"]),
+  c("controlling", "Controlling / Finanzen", "field", ["controlling", "controller", "finanzen", "finance", "accounting", "buchhaltung", "buchhalter", "finanzbuchhaltung", "rechnungswesen", "budgetierung", "forecast", "financial analysis", "finanzanalyse", "treasury"], ["excel", "data-analysis", "erp"]),
   c("marketing", "Marketing", "field", ["marketing", "kampagnen", "campaign", "content marketing", "seo", "sea", "social media", "brand", "growth marketing", "crm-marketing"], ["communication", "data-analysis", "sales"]),
   c("sales", "Verkauf / Sales", "field", ["sales", "verkauf", "vertrieb", "account manager", "key account", "business development", "kundenakquise", "aussendienst", "innendienst"], ["communication", "crm", "consulting"]),
   c("hr", "Human Resources", "field", ["human resources", " hr ", "personalwesen", "recruiting", "rekrutierung", "talent acquisition", "personalentwicklung", "payroll", "hr business partner"], ["communication"]),
@@ -119,6 +119,14 @@ const PATTERNS: { id: string; re: RegExp }[] = CONCEPTS.map((x) => ({
     "iu",
   ),
 }));
+
+const GLOBAL: Record<string, RegExp> = Object.fromEntries(PATTERNS.map((p) => [p.id, new RegExp(p.re.source, "giu")]));
+
+/** Wie oft wird ein Konzept in einem Text erwähnt (über alle seine Begriffe)? Für die Relevanz in der Suche. */
+export function conceptMentions(id: string, text: string): number {
+  const re = GLOBAL[id];
+  return re && text ? (text.match(re)?.length ?? 0) : 0;
+}
 
 /** Liefert die Konzept-IDs, die in einem Text vorkommen. */
 export function extractConcepts(text: string): string[] {

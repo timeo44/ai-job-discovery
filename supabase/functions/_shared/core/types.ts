@@ -216,6 +216,17 @@ export interface JobFilters {
   languages: string[];
   education?: EducationLevel;
   concepts: string[];
+  /** Stichwörter aus der Sprachsuche; jedes muss in Titel, Firma oder Inseratetext vorkommen. */
+  terms?: string[];
+  /** Die Suchwörter, aus denen `concepts` erkannt wurde – ein Treffer im Inserat genügt ebenfalls. */
+  conceptWords?: string[];
+  /** true = Stellen mit Abweichungen bei Gehalt, Pensum oder Distanz ausblenden statt kennzeichnen. */
+  strict?: boolean;
+  excludeTerms?: string[];
+  excludeRemote?: RemoteType[];
+  excludeContracts?: ContractType[];
+  excludeSeniorities?: Seniority[];
+  excludeLanguages?: string[];
 }
 
 export const EMPTY_FILTERS: JobFilters = {

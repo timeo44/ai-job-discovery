@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Bookmark, BookmarkCheck, MapPin } from "lucide-react";
+import { Bookmark, BookmarkCheck, MapPin, TriangleAlert } from "lucide-react";
 import { REMOTE_LABEL } from "@core/matching.ts";
 import { useStore } from "@/lib/store";
 import { fmtAgo, fmtSalary, fmtWorkload, isNew, type Scored } from "@/lib/jobs";
@@ -54,6 +54,11 @@ export function JobCard({ scored, selected, onHover }: { scored: Scored; selecte
         </div>
         <p className="mt-0.5 text-[13px] text-muted truncate">{j.company} <span className="text-faint">·</span> <MapPin size={11} className="inline -mt-0.5" /> {j.city ?? j.location}</p>
         <div className="mt-1"><JobMeta scored={scored} /></div>
+        {scored.flags && (
+          <ul className="mt-1.5 flex flex-wrap gap-1" aria-label="Abweichungen von deiner Suche">
+            {scored.flags.map((fl) => <li key={fl} className="rounded border border-score-low/50 bg-score-low/10 px-1.5 py-0.5 text-[11px] leading-tight text-text"><TriangleAlert size={10} className="mr-1 inline -mt-0.5 text-score-low" />{fl}</li>)}
+          </ul>
+        )}
       </div>
     </div>
   );

@@ -35,7 +35,7 @@ export default function SearchPage() {
           <div className="flex flex-wrap gap-1.5">{EXAMPLES.map((e) => <button key={e} className="chip !h-auto !whitespace-normal !rounded-lg py-1.5 text-left hover:!text-text cursor-pointer" onClick={() => applyQuery(e)}>«{e}»</button>)}</div>
         )}
         <section className="card overflow-hidden">
-          <p className="border-b border-border px-4 py-2.5 text-[13px]"><span className="num font-semibold">{list.length}</span> <span className="text-muted">von {all.length} Stellen · {t("Sortiert nach Match-Score")}</span></p>
+          <p className="border-b border-border px-4 py-2.5 text-[13px]"><span className="num font-semibold">{list.length}</span> <span className="text-muted">von {all.length} Stellen · {(filters.concepts.length || filters.terms?.length ? "Exakte Treffer zuerst, dann nach Relevanz" : t("Sortiert nach Match-Score"))}</span>{list.some((x) => x.flags) && <span className="text-muted"> · <span className="num">{list.filter((x) => x.flags).length}</span> mit Abweichung</span>}</p>
           <JobList items={list} loading={searching} empty={<EmptyJobs />} limit={100} />
         </section>
         {agents.length > 0 && (
@@ -44,7 +44,7 @@ export default function SearchPage() {
               {agents.map((a) => (
                 <li key={a.id} className="flex items-center gap-3 px-3 py-2">
                   <button className="min-w-0 flex-1 text-left hover:underline cursor-pointer" onClick={() => useStore.setState({ filters: a.filters, understood: [`Suchauftrag: ${a.name}`] })}>
-                    <span className="block truncate font-medium">{a.name}</span><span className="text-xs text-muted">{filterJobs(all, a.filters, home).length} Treffer · angelegt {fmtDate(a.createdAt)} · wird bei jeder Hintergrundsuche geprüft</span>
+                    <span className="block truncate font-medium">{a.name}</span><span className="text-xs text-muted">{filterJobs(all, a.filters, { home }).length} Treffer · angelegt {fmtDate(a.createdAt)} · wird bei jeder Hintergrundsuche geprüft</span>
                   </button>
                   <button className="btn btn-icon btn-ghost btn-danger" aria-label={`Suchauftrag ${a.name} löschen`} onClick={() => update("agents", agents.filter((x) => x.id !== a.id))}><Trash2 size={14} /></button>
                 </li>
