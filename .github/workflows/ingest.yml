@@ -1,0 +1,31 @@
+name: Hintergrund-Jobsuche
+
+# Ruft die Edge Function `ingest` auf: Quellen abfragen, Bestand abgleichen,
+# Scores berechnen und Benachrichtigungen erzeugen.
+on:
+  schedule:
+    - cron: "17 */6 * * *" # alle 6 Stunden (UTC)
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+    steps:
+      - name: Edge Function aufrufen
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "Übersprungen: NEXT_PUBLIC_SUPABASE_URL (Variable) oder CRON_SECRET (Secret) fehlt."
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error --max-time 300 \
+            -X POST "$SUPABASE_URL/functions/v1/ingest" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "x-cron-secret: $CRON_SECRET" \
+            -H "Content-Type: application/json" \
+            -d '{}'

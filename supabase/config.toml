@@ -1,0 +1,10 @@
+# Die Functions prüfen die Anmeldung selbst (Nutzer-Token bzw. Cron-Geheimnis),
+# weil `ingest` auch vom Hintergrunddienst ohne Nutzer-Token aufgerufen wird.
+[functions.ingest]
+verify_jwt = false
+
+[functions.ai]
+verify_jwt = false
+
+[functions.account]
+verify_jwt = false
