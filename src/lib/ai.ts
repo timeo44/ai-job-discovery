@@ -1,7 +1,7 @@
 "use client";
 
 // Zugriff auf den KI-Dienst (Supabase Edge Function `ai`). Der API-Schlüssel liegt
-// ausschliesslich serverseitig. Ist kein Dienst erreichbar oder fehlt die Zustimmung
+// ausschliesslich serverseitig. Ist kein Dienst erreichbar oder hat der Nutzer die KI abgeschaltet
 // des Nutzers, arbeiten alle Funktionen mit der lokalen, regelbasierten Rückfallebene –
 // das UI weist jeweils aus, welche Methode verwendet wurde.
 
@@ -22,9 +22,9 @@ export async function aiStatus(force = false): Promise<{ available: boolean; mod
   return status;
 }
 
-/** KI darf nur mit ausdrücklicher Zustimmung persönliche Daten erhalten. */
+/** Die KI ist standardmässig an; in den Einstellungen lässt sie sich abschalten. */
 export async function aiUsable(): Promise<boolean> {
-  if (!useStore.getState().settings.aiConsent) return false;
+  if (!useStore.getState().settings.aiEnabled) return false;
   return (await aiStatus()).available;
 }
 

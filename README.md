@@ -106,7 +106,8 @@ Ohne Edge Functions funktioniert die App trotzdem: Die Jobsuche läuft dann im B
 
 - Schlüssel in der [Claude Console](https://platform.claude.com/) erstellen und als Secret `ANTHROPIC_API_KEY` setzen (siehe oben).
 - Modell: Standard ist `claude-opus-5-6`; mit dem Secret `AI_MODEL` lässt sich ein anderes wählen (z. B. `claude-sonnet-5-6` für geringere Kosten). `claude-opus-5-6` setzt eine 30-tägige Datenaufbewahrung beim Anbieter voraus; mit «Zero Data Retention» `claude-opus-5-5` verwenden.
-- In der App unter **Einstellungen → KI-Dienst** der Übermittlung zustimmen. Erst dann werden Lebenslauf- und Profilinhalte an den KI-Dienst gesendet.
+- Die KI ist in der App standardmässig eingeschaltet und lässt sich unter **Einstellungen → KI-Dienst** abschalten; dann verlassen Lebenslauf- und Profilinhalte das Konto nicht.
+- **Nutzungslimits je Konto:** 30 KI-Anfragen pro Stunde, 150 pro Tag, 15 Lebenslauf-Analysen pro Tag. Anpassbar über die Secrets `AI_LIMIT_HOUR`, `AI_LIMIT_DAY`, `AI_LIMIT_CV_DAY`. Dafür [`supabase/migrations/0002_ai_usage.sql`](supabase/migrations/0002_ai_usage.sql) im SQL Editor ausführen; ohne diese Tabelle zählt die Function nur je laufender Instanz.
 
 ### 6. Optional: E-Mail-Benachrichtigungen
 
@@ -207,7 +208,7 @@ Pendelzeiten sind Schätzungen aus der Luftlinie; die echte ÖV-Fahrzeit lässt 
 - **Row Level Security** auf allen Nutzertabellen (`user_id = auth.uid()`); der Stellenbestand ist nur für angemeldete Konten lesbar und nur vom Backend beschreibbar.
 - **Dokumente** liegen in einem privaten Bucket unter `<user_id>/…`; Downloads laufen über kurzlebige signierte Links.
 - **API-Schlüssel** (KI, Adzuna, Jooble, Resend, Service Role) existieren nur als Supabase-Secrets.
-- **Keine Weitergabe an Jobplattformen:** Abfragen enthalten höchstens Suchbegriffe, nie Profil- oder Kontaktdaten. An den KI-Dienst gehen Profilinhalte erst nach ausdrücklicher Zustimmung in den Einstellungen.
+- **Keine Weitergabe an Jobplattformen:** Abfragen enthalten höchstens Suchbegriffe, nie Profil- oder Kontaktdaten. An den KI-Dienst gehen Profilinhalte nur, solange die KI in den Einstellungen eingeschaltet ist (Standard: an).
 - **Deine Rechte:** JSON-Export aller Daten, Löschen einzelner oder aller Dokumente, Löschen des Kontos samt Daten, Abmelden.
 - Weitere Dienste, die der Browser direkt anspricht: OpenFreeMap (Kartenkacheln), Nominatim (Ortssuche; nur der eingegebene Ortsname), transport.opendata.ch (Fahrplan; nur Start- und Zielort).
 

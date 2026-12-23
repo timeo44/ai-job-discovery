@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, ExternalLink, LogOut, Trash2 } from "lucide-react";
+import { Download, ExternalLink, LogOut, RotateCcw, Trash2 } from "lucide-react";
 import { ADAPTERS } from "@core/sources.ts";
 import { useStore } from "@/lib/store";
 import { EMPTY_USER_DATA, supabase, type Settings, type SliceKey } from "@/lib/repo";
@@ -158,11 +158,12 @@ export default function SettingsPage() {
 
       <Section title="KI-Dienst" hint="Der API-Schlüssel liegt ausschliesslich im Backend (Supabase Edge Function). Ohne KI arbeiten Analyse, Matching und Assistent regelbasiert und weisen das aus.">
         <p className="text-[13px]">{ai === undefined ? "Status wird geprüft …" : ai.available ? `Verfügbar${ai.model ? ` · Modell ${ai.model}` : ""}` : local ? "Nicht verfügbar: im lokalen Modus gibt es kein Backend." : "Nicht verfügbar: Die Edge Function «ai» ist nicht bereitgestellt oder es ist kein API-Schlüssel hinterlegt."}</p>
-        <Toggle checked={settings.aiConsent} onChange={(v) => set({ aiConsent: v })} label="Ich stimme zu, dass Lebenslauf- und Profilinhalte zur Analyse an den KI-Dienst übermittelt werden" hint="Betrifft Lebenslauf-Analyse, Bewerbungsassistent und Karriere-Chat. Ohne Zustimmung verlassen diese Inhalte dein Konto nicht. Jederzeit widerrufbar." />
+        <Toggle checked={settings.aiEnabled} onChange={(v) => set({ aiEnabled: v })} label="KI-Dienst verwenden" hint="Standardmässig an. Lebenslauf-Analyse, Bewerbungsassistent und Karriere-Chat senden dafür Lebenslauf- und Profilinhalte an den KI-Dienst. Ausgeschaltet verlassen diese Inhalte dein Konto nicht und alles läuft regelbasiert. Es gelten Nutzungslimits pro Stunde und Tag." />
       </Section>
 
       <Section title="Daten und Konto" hint="Deine Daten sind nur für dein Konto lesbar (Row Level Security). An Jobplattformen werden keine persönlichen Daten übermittelt.">
         <div className="flex flex-wrap gap-2">
+          <button className="btn" onClick={() => { if (confirm("Onboarding neu starten? Profil, Dokumente und Bewerbungen bleiben erhalten; du gehst die Schritte nur noch einmal durch.")) set({ onboarded: false }); }}><RotateCcw size={14} /> Onboarding neu starten</button>
           <button className="btn" onClick={exportData}><Download size={14} /> Alle Daten exportieren (JSON)</button>
           {supabase && <button className="btn" onClick={() => supabase?.auth.signOut()}><LogOut size={14} /> {t("Abmelden")}</button>}
         </div>

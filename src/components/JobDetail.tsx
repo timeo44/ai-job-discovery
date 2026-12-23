@@ -108,7 +108,7 @@ function Analysis({ scored }: { scored: Scored }) {
 }
 
 function Assistant({ scored }: { scored: Scored }) {
-  const profile = useStore((s) => s.profile), cvs = useStore((s) => s.cvs), consent = useStore((s) => s.settings.aiConsent), toast = useStore((s) => s.toast);
+  const profile = useStore((s) => s.profile), cvs = useStore((s) => s.cvs), consent = useStore((s) => s.settings.aiEnabled), toast = useStore((s) => s.toast);
   const apps = useStore((s) => s.applications), patch = useStore((s) => s.patchApplication), setStatus = useStore((s) => s.setApplicationStatus);
   const [cvId, setCvId] = useState(cvs.find((c) => c.active)?.id ?? cvs[0]?.id ?? "");
   const [out, setOut] = useState<{ task: AssistTask; text: string; method: "ki" | "regeln" } | undefined>();
@@ -134,7 +134,7 @@ function Assistant({ scored }: { scored: Scored }) {
   return (
     <div className="space-y-4">
       <p className="text-[13px] text-muted">
-        {ai && consent ? "Der KI-Dienst erstellt die Texte auf Basis deines Profils, des gewählten Lebenslaufs und dieser Anzeige." : ai ? "Ein KI-Dienst ist verfügbar, aber du hast der Übermittlung deiner Profildaten noch nicht zugestimmt (Einstellungen → KI). Bis dahin werden lokale Vorlagen verwendet." : "Kein KI-Dienst konfiguriert. Es werden lokale Vorlagen verwendet, die nur Fakten aus Profil und Anzeige einsetzen."}
+        {ai && consent ? "Der KI-Dienst erstellt die Texte auf Basis deines Profils, des gewählten Lebenslaufs und dieser Anzeige." : ai ? "Ein KI-Dienst ist verfügbar, aber abgeschaltet (Einstellungen → KI-Dienst). Solange werden lokale Vorlagen verwendet." : "Kein KI-Dienst konfiguriert. Es werden lokale Vorlagen verwendet, die nur Fakten aus Profil und Anzeige einsetzen."}
         {" "}Es werden keine Qualifikationen erfunden, und es wird nie etwas automatisch versendet.
       </p>
       {cvs.length > 0 && (

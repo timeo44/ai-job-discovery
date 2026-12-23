@@ -4,10 +4,46 @@
 //
 // Aktionen: status · cv-extract · assist · chat
 import Anthropic from "npm:@anthropic-ai/sdk";
-import { cors, json, userFrom } from "../_shared/http.ts";
+import { admin, cors, json, userFrom } from "../_shared/http.ts";
 
 const MODEL = Deno.env.get("AI_MODEL") ?? "claude-opus-5-6";
 const KEY = Deno.env.get("ANTHROPIC_API_KEY");
+
+// ── Nutzungslimits je Konto ──────────────────────────────────────────────────
+// Schützen vor versehentlichen Schleifen und vor Kosten durch Missbrauch.
+// Anpassbar über Secrets: AI_LIMIT_HOUR, AI_LIMIT_DAY, AI_LIMIT_CV_DAY.
+const num = (name: string, fallback: number) => { const v = Number(Deno.env.get(name)); return Number.isFinite(v) && v > 0 ? v : fallback; };
+const LIMITS = { hour: num("AI_LIMIT_HOUR", 30), day: num("AI_LIMIT_DAY", 150), cvDay: num("AI_LIMIT_CV_DAY", 15) };
+const MAX_BODY_BYTES = 400_000;
+/** Rückfallebene, falls die Tabelle ai_usage (Migration 0002) noch fehlt: Zähler je laufender Instanz. */
+const memory = new Map<string, number[]>();
+
+async function checkLimit(userId: string, action: string): Promise<string | null> {
+  const now = Date.now(), hourAgo = new Date(now - 36e5).toISOString(), dayAgo = new Date(now - 864e5).toISOString();
+  const sb = admin();
+  const count = async (since: string, onlyAction?: string) => {
+    let q = sb.from("ai_usage").select("id", { count: "exact", head: true }).eq("user_id", userId).gte("created_at", since);
+    if (onlyAction) q = q.eq("action", onlyAction);
+    const { count, error } = await q;
+    if (error) throw error;
+    return count ?? 0;
+  };
+  let hour: number, day: number, cvDay: number;
+  try {
+    [hour, day, cvDay] = await Promise.all([count(hourAgo), count(dayAgo), action === "cv-extract" ? count(dayAgo, "cv-extract") : Promise.resolve(0)]);
+    const { error } = await sb.from("ai_usage").insert({ user_id: userId, action });
+    if (error) throw error;
+  } catch (e) {
+    console.error("ai_usage nicht verfügbar – Limit nur je Instanz:", e);
+    const list = (memory.get(userId) ?? []).filter((t) => t > now - 864e5);
+    hour = list.filter((t) => t > now - 36e5).length; day = list.length; cvDay = 0;
+    memory.set(userId, [...list, now]);
+  }
+  if (hour >= LIMITS.hour) return `Stundenlimit erreicht (${LIMITS.hour} KI-Anfragen pro Stunde). Bitte später erneut versuchen.`;
+  if (day >= LIMITS.day) return `Tageslimit erreicht (${LIMITS.day} KI-Anfragen pro Tag). Morgen geht es weiter.`;
+  if (action === "cv-extract" && cvDay >= LIMITS.cvDay) return `Tageslimit für Lebenslauf-Analysen erreicht (${LIMITS.cvDay} pro Tag).`;
+  return null;
+}
 
 const GROUND_RULES = `Du arbeitest in einer Schweizer Jobsuch-App. Antworte auf Deutsch in Schweizer Rechtschreibung (ss statt ß), sachlich und konkret.
 Verbindliche Regeln:
@@ -64,10 +100,16 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
   const user = await userFrom(req);
   if (!user) return json(req, { error: "Nicht angemeldet" }, 401);
-  const body = await req.json().catch(() => ({}));
+  const raw = await req.text();
+  if (raw.length > MAX_BODY_BYTES) return json(req, { error: "Die Anfrage ist zu gross." }, 413);
+  let body: Record<string, unknown> = {};
+  try { body = JSON.parse(raw || "{}"); } catch { /* leere Anfrage */ }
 
-  if (body.action === "status") return json(req, { available: !!KEY, model: KEY ? MODEL : undefined });
+  if (body.action === "status") return json(req, { available: !!KEY, model: KEY ? MODEL : undefined, limits: LIMITS });
   if (!KEY) return json(req, { error: "Kein KI-Schlüssel hinterlegt (ANTHROPIC_API_KEY)." });
+  if (!["cv-extract", "assist", "chat"].includes(String(body.action))) return json(req, { error: "Unbekannte Aktion" }, 400);
+  const limited = await checkLimit(user.id, String(body.action));
+  if (limited) return json(req, { error: limited, limited: true });
   const client = new Anthropic({ apiKey: KEY });
 
   try {

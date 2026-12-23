@@ -39,7 +39,7 @@ function Rich({ text, byId }: { text: string; byId: Map<string, Scored> }) {
 
 export default function AssistantPage() {
   const t = useT();
-  const list = useScoredJobs(), profile = useStore((s) => s.profile), consent = useStore((s) => s.settings.aiConsent);
+  const list = useScoredJobs(), profile = useStore((s) => s.profile), consent = useStore((s) => s.settings.aiEnabled);
   const openJobId = useStore((s) => s.selectedJobId);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -71,7 +71,7 @@ export default function AssistantPage() {
   return (
     <div className="mx-auto flex h-full max-w-[760px] flex-col px-4 pt-6 md:px-8">
       <PageHeader title={t("KI-Assistent")} sub={<>Antworten beziehen sich ausschliesslich auf die {list.length} tatsächlich geladenen Stellen und dein Profil.{" "}
-        {ai?.available && consent ? <>KI-Dienst aktiv{ai.model ? ` (${ai.model})` : ""}.</> : ai?.available ? <>Ein KI-Dienst ist eingerichtet, aber du hast der Übermittlung deiner Profildaten noch nicht zugestimmt (<Link className="underline" href="/einstellungen/">Einstellungen</Link>). Bis dahin antwortet die regelbasierte Auswertung.</> : <>Kein KI-Dienst eingerichtet – es antwortet die regelbasierte Auswertung deiner Matches.</>}</>} />
+        {ai?.available && consent ? <>KI-Dienst aktiv{ai.model ? ` (${ai.model})` : ""}.</> : ai?.available ? <>Ein KI-Dienst ist eingerichtet, aber in den Einstellungen abgeschaltet (<Link className="underline" href="/einstellungen/">Einstellungen</Link>). Solange antwortet die regelbasierte Auswertung.</> : <>Kein KI-Dienst eingerichtet – es antwortet die regelbasierte Auswertung deiner Matches.</>}</>} />
       <div className="scroll-thin min-h-0 flex-1 space-y-5 overflow-y-auto pb-4">
         {messages.length === 0 && (
           <div className="grid gap-2 sm:grid-cols-2">

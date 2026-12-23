@@ -60,8 +60,8 @@ export interface Settings {
   pushNotifications: boolean;
   sources: SourceConfig;
   showSamples: boolean;
-  /** Ausdrückliche Zustimmung, Profil-/CV-Inhalte an den konfigurierten KI-Dienst zu senden. */
-  aiConsent: boolean;
+  /** KI-Dienst verwenden (Standard: an). Aus = Profil-/CV-Inhalte verlassen das Konto nicht. */
+  aiEnabled: boolean;
   lastSearchAt?: string;
   sourceResults: SourceRunResult[];
   onboarded: boolean;
@@ -69,7 +69,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   language: "de", theme: "system", frequency: "daily", rules: DEFAULT_RULES, emailNotifications: false,
-  pushNotifications: false, sources: DEFAULT_SOURCE_CONFIG, showSamples: false, aiConsent: false,
+  pushNotifications: false, sources: DEFAULT_SOURCE_CONFIG, showSamples: false, aiEnabled: true,
   sourceResults: [], onboarded: false,
 };
 
